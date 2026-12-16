@@ -6,7 +6,7 @@ export interface PhoneticItem {
   id: string;
   symbol: string;
   graphemes: string[];
-  category: "alphabet" | "vowel" | "nasal" | "consonant" | "combination";
+  category: "alphabet" | "vowel" | "nasal" | "combination" | "consonant";
   nameZh: string;
   mnemonicZh: string;
   mouthShape:
@@ -19,6 +19,7 @@ export interface PhoneticItem {
     | "bilabial"
     | "alveolar"
     | "neutral";
+  syllableDrill: string;
   exampleWord: string;
   exampleIpa: string;
   exampleZh: string;
@@ -226,6 +227,10 @@ export interface AppState {
   nclcScores: NclcScores;
   vocabProgress: Record<string, VocabProgress>;
   grammarCompleted: string[];
+  masteredIpa: string[];
+  completedDays: number[];
+  currentDay: number;
+  roadmapMilestones: string[];
   verbMistakes: { verbId: string; tense: VerbTense; pronoun: PronounKey; expected: string }[];
   checkins: Record<string, DailyCheckin>;
   customData: CustomDataPack;

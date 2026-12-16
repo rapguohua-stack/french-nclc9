@@ -247,10 +247,10 @@ export default function TcfPage() {
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
               <Award className="h-6 w-6 text-rose-600" />
-              <span>TCF Canada 四科专项爆破舱（直冲 NCLC 9）</span>
+              <span>EE 法语通道考场（TCF / TEF Canada 专项爆破）</span>
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate-500">
-              听力盲听听写 · 阅读长难句解剖 · 写作红绿灯 AI 考官 · 口语三关全真倒计时模拟。
+              TCF Canada 全长约 2 小时 47 分钟：CO 听力（39 题 / 35 分钟）· CE 阅读（39 题 / 60 分钟）· EE 写作（60 分钟 / 3 篇）· EO 口语（12 分钟 / 3 关）。
             </p>
           </div>
           <div className="grid grid-cols-4 gap-1.5">

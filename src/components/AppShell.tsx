@@ -30,7 +30,7 @@ const NAV_ITEMS = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { state, updateSettings } = useApp();
+  const { state, updateSettings, cefrStageLabel } = useApp();
 
   const scores = state.nclcScores;
   const weakest = Object.entries(scores).sort((a, b) => a[1] - b[1])[0];
@@ -80,6 +80,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="border-t border-slate-100 p-4 space-y-3 bg-slate-50/70">
+          <div className="rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-1.5 text-[11px] font-bold text-indigo-800 text-center">
+            🏅 欧标段位：{cefrStageLabel}
+          </div>
           <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 text-center">
             🎧 已加载 {AUDIO_COUNT} 条巴黎法语原声
           </div>
@@ -126,8 +129,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Menu className="h-5 w-5" />
           </button>
           <div>
-            <div className="text-sm font-bold text-slate-900 leading-tight">
-              TCF NCLC 9
+            <div className="text-xs font-bold text-slate-900 leading-tight flex items-center gap-1.5">
+              <span>TCF NCLC 9</span>
+              <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                {cefrStageLabel.split(" ")[0]}
+              </span>
             </div>
             <div className="text-[10px] text-slate-500">
               短板: {weakest[0]} (NCLC {weakest[1]}) · {AUDIO_COUNT} 原声

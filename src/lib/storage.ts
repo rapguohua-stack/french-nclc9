@@ -23,6 +23,10 @@ export const DEFAULT_APP_STATE: AppState = {
   },
   vocabProgress: {},
   grammarCompleted: [],
+  masteredIpa: [],
+  completedDays: [],
+  currentDay: 1,
+  roadmapMilestones: [],
   verbMistakes: [],
   checkins: {},
   customData: {
@@ -52,6 +56,10 @@ export function loadAppState(): AppState {
       },
       vocabProgress: parsed.vocabProgress ?? {},
       grammarCompleted: parsed.grammarCompleted ?? [],
+      masteredIpa: parsed.masteredIpa ?? [],
+      completedDays: parsed.completedDays ?? [],
+      currentDay: parsed.currentDay ?? 1,
+      roadmapMilestones: parsed.roadmapMilestones ?? [],
       verbMistakes: parsed.verbMistakes ?? [],
       checkins: parsed.checkins ?? {},
       customData: {

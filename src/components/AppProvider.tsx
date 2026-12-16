@@ -36,6 +36,11 @@ interface AppContextValue {
   updateNclcScores: (patch: Partial<NclcScores>) => void;
   rateVocab: (wordId: string, rating: ReviewRating) => void;
   markGrammarCompleted: (stageId: string) => void;
+  toggleIpaMastered: (ipaId: string) => void;
+  completeGuidedDay: (day: number) => void;
+  setCurrentDay: (day: number) => void;
+  toggleRoadmapMilestone: (milestoneId: string) => void;
+  cefrStageLabel: string;
   addVerbMistake: (
     verbId: string,
     tense: VerbTense,
@@ -140,6 +145,75 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       };
     });
   }, []);
+
+  const toggleIpaMastered = useCallback((ipaId: string) => {
+    setState((prev) => {
+      const exists = prev.masteredIpa.includes(ipaId);
+      const next = exists
+        ? prev.masteredIpa.filter((id) => id !== ipaId)
+        : [...prev.masteredIpa, ipaId];
+      const withActivity = exists
+        ? prev
+        : recordDailyActivity(prev, "36 音标精练", 3);
+      return {
+        ...withActivity,
+        masteredIpa: next,
+      };
+    });
+  }, []);
+
+  const completeGuidedDay = useCallback((day: number) => {
+    setState((prev) => {
+      const nextDays = prev.completedDays.includes(day)
+        ? prev.completedDays
+        : [...prev.completedDays, day];
+      const withActivity = recordDailyActivity(prev, `每日带学 Day ${day}`, 25);
+      return {
+        ...withActivity,
+        completedDays: nextDays,
+        currentDay: Math.max(prev.currentDay, day + 1),
+      };
+    });
+  }, []);
+
+  const setCurrentDay = useCallback((day: number) => {
+    setState((prev) => ({
+      ...prev,
+      currentDay: day,
+    }));
+  }, []);
+
+  const toggleRoadmapMilestone = useCallback((milestoneId: string) => {
+    setState((prev) => {
+      const exists = prev.roadmapMilestones.includes(milestoneId);
+      const next = exists
+        ? prev.roadmapMilestones.filter((m) => m !== milestoneId)
+        : [...prev.roadmapMilestones, milestoneId];
+      return {
+        ...prev,
+        roadmapMilestones: next,
+      };
+    });
+  }, []);
+
+  const minNclc = Math.min(
+    state.nclcScores.CO,
+    state.nclcScores.CE,
+    state.nclcScores.EE,
+    state.nclcScores.EO
+  );
+  const cefrStageLabel =
+    minNclc >= 9
+      ? "C1 高级冲刺 / NCLC 9"
+      : minNclc >= 7
+      ? "B2 中高级 / NCLC 7–8"
+      : state.completedDays.length >= 22
+      ? "B1 中级独立"
+      : state.completedDays.length >= 16
+      ? "A2 初级交流"
+      : state.completedDays.length >= 14 || state.masteredIpa.length >= 36
+      ? "A1 入门生存"
+      : "A0 零基础语音期";
 
   const addVerbMistake = useCallback(
     (
@@ -246,6 +320,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         updateNclcScores,
         rateVocab,
         markGrammarCompleted,
+        toggleIpaMastered,
+        completeGuidedDay,
+        setCurrentDay,
+        toggleRoadmapMilestone,
+        cefrStageLabel,
         addVerbMistake,
         resolveVerbMistake,
         logActivity,

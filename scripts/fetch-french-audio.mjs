@@ -10,9 +10,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
 const AUDIO_DIR = path.join(ROOT, "public", "audio");
+const IPA_AUDIO_DIR = path.join(AUDIO_DIR, "ipa");
 const MANIFEST_PATH = path.join(ROOT, "src", "data", "audio_manifest.ts");
 
 fs.mkdirSync(AUDIO_DIR, { recursive: true });
+fs.mkdirSync(IPA_AUDIO_DIR, { recursive: true });
 
 function loadTsDataModule(rel) {
   const fullPath = path.join(ROOT, rel);
@@ -36,6 +38,7 @@ const vocab = loadTsDataModule("src/data/vocab.ts");
 const grammar = loadTsDataModule("src/data/grammar.ts");
 const verbs = loadTsDataModule("src/data/verbs.ts");
 const tcf = loadTsDataModule("src/data/tcf_exams.ts");
+const guided = loadTsDataModule("src/data/guidedCourse.ts");
 
 function cleanFrenchForTts(raw) {
   return raw
@@ -72,66 +75,80 @@ function makeFilename(text) {
   return `${slug || "fr"}-${hash}.mp3`;
 }
 
-// Collect all unique French texts used across all 5 modules
-const rawTexts = new Set();
-
-// 1. Phonetics
-for (const a of phonetics.FRENCH_ALPHABET) {
-  rawTexts.add(a.letter.split(" ")[0].toLowerCase());
-}
-for (const acc of phonetics.SPECIAL_ACCENTS) {
-  rawTexts.add(acc.example.split(" ")[0].replace(",", ""));
-}
-for (const item of phonetics.PHONETIC_ITEMS) {
-  rawTexts.add(item.exampleWord);
-}
-for (const mp of phonetics.MINIMAL_PAIRS) {
-  rawTexts.add(mp.wordA.split(" ")[0]);
-  rawTexts.add(mp.wordB.split(" ")[0]);
-}
-for (const li of phonetics.LIAISON_EXAMPLES) {
-  rawTexts.add(li.written.includes("→") ? li.linkedDisplay : li.written);
-}
-
-// 2. Vocab
-for (const v of vocab.VOCAB_LIST) {
-  rawTexts.add(v.article ? `${v.article} ${v.word}` : v.word);
-  rawTexts.add(v.exampleFr);
-}
-
-// 3. Grammar
-for (const st of grammar.GRAMMAR_STAGES) {
-  for (const kp of st.keyPoints) {
-    rawTexts.add(kp.exampleFr);
+// Collect all unique French texts used across all modules
+// Map: rawKey -> { subDir: "" | "ipa", rate: "-15%" | "-18%" }
+const textTargets = new Map();
+function addTarget(raw, subDir = "", rate = "-15%") {
+  const k = raw?.trim();
+  if (!k) return;
+  if (!textTargets.has(k) || subDir === "ipa") {
+    textTargets.set(k, { subDir, rate });
   }
 }
 
-// 4. Verbs (all 6 tenses x 6 pronouns)
+// 1. Phonetics (36 IPA syllableDrills & exampleWords -> public/audio/ipa/ at -18%)
+for (const a of phonetics.FRENCH_ALPHABET) {
+  addTarget(a.letter.split(" ")[0].toLowerCase());
+}
+for (const acc of phonetics.SPECIAL_ACCENTS) {
+  addTarget(acc.example.split(" ")[0].replace(",", ""));
+}
+for (const item of phonetics.PHONETIC_ITEMS) {
+  addTarget(item.syllableDrill, "ipa", "-18%");
+  addTarget(item.exampleWord, "ipa", "-18%");
+}
+for (const mp of phonetics.MINIMAL_PAIRS) {
+  addTarget(mp.wordA.split(" ")[0]);
+  addTarget(mp.wordB.split(" ")[0]);
+}
+for (const li of phonetics.LIAISON_EXAMPLES) {
+  addTarget(li.written.includes("→") ? li.linkedDisplay : li.written);
+}
+
+// 2. Guided Course (Day 1-30 shadowing sentences)
+for (const gd of guided.GUIDED_DAYS) {
+  addTarget(gd.shadowSentenceFr, "", "-18%");
+}
+
+// 3. Vocab
+for (const v of vocab.VOCAB_LIST) {
+  addTarget(v.article ? `${v.article} ${v.word}` : v.word);
+  addTarget(v.exampleFr);
+}
+
+// 4. Grammar
+for (const st of grammar.GRAMMAR_STAGES) {
+  for (const kp of st.keyPoints) {
+    addTarget(kp.exampleFr);
+  }
+}
+
+// 5. Verbs (all 6 tenses x 6 pronouns)
 for (const v of verbs.VERB_LIST) {
   for (const tense of Object.keys(v.tenses)) {
     for (const pronoun of Object.keys(v.tenses[tense])) {
-      rawTexts.add(`${pronoun.split("/")[0]} ${v.tenses[tense][pronoun]}`);
+      addTarget(`${pronoun.split("/")[0]} ${v.tenses[tense][pronoun]}`);
     }
   }
 }
 
-// 5. TCF Exams
+// 6. TCF Exams
 for (const co of tcf.LISTENING_ITEMS) {
   for (const s of co.sentences) {
-    rawTexts.add(s.fr);
+    addTarget(s.fr);
   }
 }
 for (const ce of tcf.READING_ITEMS) {
   const fullText = ce.paragraphs.map((p) => p.map((t) => t.text).join("")).join(" ");
-  rawTexts.add(fullText);
+  addTarget(fullText);
 }
 for (const ee of tcf.WRITING_PROMPTS) {
-  rawTexts.add(ee.sampleC1);
+  addTarget(ee.sampleC1);
 }
 for (const eo of tcf.SPEAKING_PROMPTS) {
-  rawTexts.add(eo.promptFr);
+  addTarget(eo.promptFr);
   for (const exp of eo.keyExpressions) {
-    rawTexts.add(exp.fr);
+    addTarget(exp.fr);
   }
 }
 
@@ -146,14 +163,14 @@ try {
   console.warn("msedge-tts not available, will use Google Translate TTS fallback.");
 }
 
-async function synthesizeWithEdge(text) {
+async function synthesizeWithEdge(text, rate = "-15%") {
   if (!MsEdgeTTS) throw new Error("msedge-tts unavailable");
   const tts = new MsEdgeTTS();
   await tts.setMetadata(
     "fr-FR-HenriNeural",
     OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3
   );
-  const { audioStream } = tts.toStream(text, { rate: "-15%" });
+  const { audioStream } = tts.toStream(text, { rate });
   const chunks = [];
   for await (const chunk of audioStream) {
     chunks.push(chunk);
@@ -223,7 +240,7 @@ async function synthesizeWithGoogle(text) {
 }
 
 const manifest = {};
-const list = Array.from(rawTexts).filter((t) => t && t.trim().length > 0);
+const list = Array.from(textTargets.entries());
 console.log(`Total unique French items to synthesize: ${list.length}`);
 
 let edgeOk = 0;
@@ -232,17 +249,19 @@ let skippedExisting = 0;
 let failed = 0;
 
 for (let i = 0; i < list.length; i++) {
-  const rawKey = list[i].trim();
+  const [rawKey, { subDir, rate }] = list[i];
   const cleanText = cleanFrenchForTts(rawKey);
   if (!cleanText) continue;
 
   const filename = makeFilename(rawKey);
-  const outPath = path.join(AUDIO_DIR, filename);
+  const targetDir = subDir === "ipa" ? IPA_AUDIO_DIR : AUDIO_DIR;
+  const urlPrefix = subDir === "ipa" ? "/audio/ipa" : "/audio";
+  const outPath = path.join(targetDir, filename);
 
   if (fs.existsSync(outPath)) {
     const existing = fs.readFileSync(outPath);
     if (isValidMp3Buffer(existing)) {
-      manifest[rawKey] = `/audio/${filename}`;
+      manifest[rawKey] = `${urlPrefix}/${filename}`;
       skippedExisting++;
       continue;
     }
@@ -250,7 +269,7 @@ for (let i = 0; i < list.length; i++) {
 
   let buf = null;
   try {
-    buf = await synthesizeWithEdge(cleanText);
+    buf = await synthesizeWithEdge(cleanText, rate);
     edgeOk++;
   } catch {
     try {
@@ -264,7 +283,7 @@ for (let i = 0; i < list.length; i++) {
   }
 
   fs.writeFileSync(outPath, buf);
-  manifest[rawKey] = `/audio/${filename}`;
+  manifest[rawKey] = `${urlPrefix}/${filename}`;
   if ((i + 1) % 25 === 0 || i === list.length - 1) {
     console.log(`Progress: ${i + 1}/${list.length} (edge=${edgeOk}, google=${googleOk}, cached=${skippedExisting}, failed=${failed})`);
   }
@@ -282,20 +301,17 @@ export const AUDIO_COUNT = ${Object.keys(manifest).length};
 `;
 fs.writeFileSync(MANIFEST_PATH, tsContent, "utf8");
 
-// Audit public/audio
-const files = fs.readdirSync(AUDIO_DIR).filter((f) => f.endsWith(".mp3"));
-const sizes = files.map((f) => ({
-  name: f,
-  bytes: fs.statSync(path.join(AUDIO_DIR, f)).size,
-}));
-const tooSmall = sizes.filter((s) => s.bytes <= 2048);
-const minBytes = sizes.length ? Math.min(...sizes.map((s) => s.bytes)) : 0;
-const maxBytes = sizes.length ? Math.max(...sizes.map((s) => s.bytes)) : 0;
+// Audit public/audio and public/audio/ipa
+const rootFiles = fs.readdirSync(AUDIO_DIR).filter((f) => f.endsWith(".mp3"));
+const ipaFiles = fs.readdirSync(IPA_AUDIO_DIR).filter((f) => f.endsWith(".mp3"));
+const allSizes = [
+  ...rootFiles.map((f) => fs.statSync(path.join(AUDIO_DIR, f)).size),
+  ...ipaFiles.map((f) => fs.statSync(path.join(IPA_AUDIO_DIR, f)).size),
+];
+const tooSmall = allSizes.filter((b) => b <= 2048);
 
 console.log(`\n=== Audio Audit ===`);
-console.log(`MP3 files in public/audio/: ${files.length}`);
-console.log(`Size range: ${minBytes} bytes .. ${maxBytes} bytes`);
+console.log(`MP3 files in public/audio/: ${rootFiles.length}`);
+console.log(`MP3 files in public/audio/ipa/: ${ipaFiles.length}`);
+console.log(`Total MP3 files: ${rootFiles.length + ipaFiles.length}`);
 console.log(`Files <= 2048 bytes: ${tooSmall.length}`);
-if (tooSmall.length > 0) {
-  console.log("Too small files:", tooSmall);
-}
