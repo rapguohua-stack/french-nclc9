@@ -1,6 +1,7 @@
 "use client";
 
 import { AUDIO_MANIFEST } from "@/data/audio_manifest";
+import { PURE_IPA_MANIFEST } from "@/data/pure_ipa_manifest";
 
 export type TTSSpeed = 0.75 | 1.0 | 1.2;
 
@@ -82,7 +83,9 @@ class LocalAudioEngine {
       this.audio = null;
     }
 
-    const mappedUrl = AUDIO_MANIFEST[cleanText];
+    const mappedUrl = cleanText.startsWith("pure:")
+      ? PURE_IPA_MANIFEST[cleanText.slice(5)]
+      : AUDIO_MANIFEST[cleanText];
     if (!mappedUrl) {
       const missingName = fallbackFilename(cleanText);
       this.notify({

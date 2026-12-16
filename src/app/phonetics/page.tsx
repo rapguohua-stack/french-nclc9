@@ -237,14 +237,14 @@ export default function PhoneticsPage() {
 
                     <div className="flex flex-wrap items-center gap-1.5">
                       <SpeakButton
-                        text={item.syllableDrill}
-                        id={`ipa-syl-${item.id}`}
-                        label="🔊 听纯音/音节"
+                        text={`pure:${item.id}`}
+                        id={`ipa-pure-${item.id}`}
+                        label="🔊 听纯音素（孤立单音）"
                       />
                       <SpeakButton
                         text={item.exampleWord}
                         id={`ipa-ex-${item.id}`}
-                        label="📖 听示范词"
+                        label="📖 听示范单词"
                       />
                       <RecordCompareButton label="录音对比" />
                     </div>

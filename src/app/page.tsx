@@ -588,14 +588,14 @@ export default function DashboardPage() {
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                           <SpeakButton
-                            text={ipa.syllableDrill}
-                            id={`g-syl-${ipa.id}`}
-                            label="纯音"
+                            text={`pure:${ipa.id}`}
+                            id={`g-pure-${ipa.id}`}
+                            label="🔊 纯音素"
                           />
                           <SpeakButton
                             text={ipa.exampleWord}
                             id={`g-ex-${ipa.id}`}
-                            label="示范词"
+                            label="📖 示范词"
                           />
                           <RecordCompareButton label="录音" />
                         </div>
