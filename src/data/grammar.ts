@@ -1,0 +1,286 @@
+import { GrammarStage } from "@/types";
+
+export const GRAMMAR_STAGES: GrammarStage[] = [
+  {
+    id: "stage-1",
+    stageNumber: 1,
+    level: "A1",
+    titleZh: "阴阳性铁律与冠词系统",
+    titleFr: "Le genre des noms et les articles",
+    summaryZh: "法语所有名词分阴阳性，冠词必须与名词的性数保持一致。",
+    formulaTitle: "冠词选择公式",
+    formulaBlocks: [
+      { label: "不定冠词 (泛指)", example: "un (阳) / une (阴) / des (复)", color: "blue" },
+      { label: "定冠词 (特指)", example: "le (阳) / la (阴) / l' / les", color: "rose" },
+      { label: "部分冠词 (不可数)", example: "du (阳) / de la (阴) / de l'", color: "emerald" },
+    ],
+    keyPoints: [
+      {
+        rule: "阳性常见词尾：-age, -ment, -eau, -isme, -oir",
+        exampleFr: "le gouvernement, un bureau, le courage",
+        exampleZh: "政府、办公室、勇气",
+      },
+      {
+        rule: "阴性常见词尾：-tion, -sion, -té, -ure, -ance, -ence",
+        exampleFr: "une décision, la société, une expérience",
+        exampleZh: "决定、社会、经验",
+      },
+      {
+        rule: "否定句中，直接宾语前的不定冠词/部分冠词一律变为 de / d'",
+        exampleFr: "J'ai un livre. → Je n'ai pas de livre.",
+        exampleZh: "我有一本书。→ 我没有书。",
+      },
+    ],
+    exercises: [
+      {
+        id: "g1-e1",
+        question: "Je bois ___ eau fraîche tous les matins. (补充部分冠词)",
+        hintZh: "eau（水）以元音开头",
+        answer: "de l'",
+        acceptableAnswers: ["de l'"],
+        explanationZh: "部分冠词在元音或哑音 h 开头的单数名词前一律使用 de l'。",
+      },
+      {
+        id: "g1-e2",
+        question: "Il n'a pas ___ voiture. (补充否定后的冠词)",
+        hintZh: "否定句直接宾语前的冠词变化",
+        answer: "de",
+        acceptableAnswers: ["de"],
+        explanationZh: "绝对否定 ne...pas 后，不定冠词 une 退化为 de。",
+      },
+    ],
+  },
+  {
+    id: "stage-2",
+    stageNumber: 2,
+    level: "A1",
+    titleZh: "否定结构与三种疑问句",
+    titleFr: "La négation et l'interrogation",
+    summaryZh: "掌握口语、标准书面语和正式倒装三种提问方式，以及高频复合否定词。",
+    formulaTitle: "否定三明治结构",
+    formulaBlocks: [
+      { label: "主语", example: "Je / Nous", color: "slate" },
+      { label: "ne / n'", example: "ne", color: "amber" },
+      { label: "变位动词", example: "parle / ai", color: "blue" },
+      { label: "否定副词", example: "pas / jamais / plus / rien", color: "rose" },
+    ],
+    keyPoints: [
+      {
+        rule: "三种疑问句：1. 语调升调（口语） 2. Est-ce que（通用） 3. 主谓倒装（TCF 书面加分）",
+        exampleFr: "Parlez-vous français ? / Est-ce que vous parlez français ?",
+        exampleZh: "您说法语吗？",
+      },
+      {
+        rule: "常用否定词替换 pas：ne...jamais（从不）、ne...plus（不再）、ne...rien（什么都不）",
+        exampleFr: "Je ne fume plus. / Il ne dit rien.",
+        exampleZh: "我不再抽烟了。/ 他什么也没说。",
+      },
+    ],
+    exercises: [
+      {
+        id: "g2-e1",
+        question: "将陈述句改写为 Est-ce que 疑问句：Vous travaillez à Montréal.",
+        hintZh: "在句首加上 Est-ce que",
+        answer: "Est-ce que vous travaillez à Montréal ?",
+        acceptableAnswers: [
+          "Est-ce que vous travaillez à Montréal ?",
+          "Est-ce que vous travaillez à Montréal?",
+        ],
+        explanationZh: "Est-ce que + 主语 + 谓语是最稳妥的标准疑问句型。",
+      },
+      {
+        id: "g2-e2",
+        question: "用“不再”改写：Elle habite encore à Paris. → Elle ___ habite ___ à Paris.",
+        hintZh: "使用 ne...plus（注意元音省音）",
+        answer: "n' ... plus",
+        acceptableAnswers: ["n' plus", "n'...plus"],
+        explanationZh: "habite 以哑音 h 开头，ne 省音为 n'，encore 替换为 plus。",
+      },
+    ],
+  },
+  {
+    id: "stage-3",
+    stageNumber: 3,
+    level: "A2",
+    titleZh: "现在时、最近将来时与简单将来时",
+    titleFr: "Présent, futur proche et futur simple",
+    summaryZh: "区分口语高频的最近将来时（aller + inf.）与表达规划/承诺的简单将来时。",
+    formulaTitle: "两大将来时对比",
+    formulaBlocks: [
+      { label: "最近将来时", example: "aller (现在时) + 动词原形", color: "emerald" },
+      { label: "简单将来时", example: "动词词干 + -ai, -as, -a, -ons, -ez, -ont", color: "blue" },
+    ],
+    keyPoints: [
+      {
+        rule: "aller + 动词原形：表示即将发生或计划好的事（口语极高频）",
+        exampleFr: "Je vais passer l'examen TCF demain.",
+        exampleZh: "我明天要去考 TCF。",
+      },
+      {
+        rule: "简单将来时：表达未来长远规划、天气预报或条件句主句",
+        exampleFr: "L'année prochaine, je m'installerai au Canada.",
+        exampleZh: "明年我将在加拿大定居。",
+      },
+    ],
+    exercises: [
+      {
+        id: "g3-e1",
+        question: "用简单将来时填空：Demain, nous (aller) ___ au bureau.",
+        hintZh: "aller 的简单将来时词干是不规则的 ir-",
+        answer: "irons",
+        acceptableAnswers: ["irons"],
+        explanationZh: "aller 的简单将来时词干为 ir-，第一人称复数加 -ons → irons。",
+      },
+      {
+        id: "g3-e2",
+        question: "用最近将来时填空：Attention, tu (tomber) ___ !",
+        hintZh: "tu + aller 现在时 + tomber",
+        answer: "vas tomber",
+        acceptableAnswers: ["vas tomber"],
+        explanationZh: "即将发生的动作使用最近将来时：vas tomber。",
+      },
+    ],
+  },
+  {
+    id: "stage-4",
+    stageNumber: 4,
+    level: "B1",
+    titleZh: "复合过去时 vs 未完成过去时",
+    titleFr: "Passé composé vs Imparfait",
+    summaryZh: "法语最核心的过去时态分水岭：一次性的“点动作”用 PC，背景/习惯/状态用 IMP。",
+    formulaTitle: "过去时态双剑合璧",
+    formulaBlocks: [
+      { label: "复合过去时 (PC)", example: "avoir/être + 过去分词 (突发/完成)", color: "rose" },
+      { label: "未完成过去时 (IMP)", example: "nous词干 + -ais/-ais/-ait/-ions/-iez/-aient (背景/习惯)", color: "blue" },
+    ],
+    keyPoints: [
+      {
+        rule: "être 作助动词的 14 个位移动词 + 所有代动词（se laver 等），过去分词必须与主语性数配合",
+        exampleFr: "Elle est arrivée hier soir. / Elles se sont levées tôt.",
+        exampleZh: "她昨晚到了。/ 她们起得很早。",
+      },
+      {
+        rule: "经典搭配：当背景正在发生（IMP）时，突然发生某事（PC）",
+        exampleFr: "Il pleuvait (IMP) quand je suis sorti (PC).",
+        exampleZh: "我出门的时候天正在下雨。",
+      },
+    ],
+    exercises: [
+      {
+        id: "g4-e1",
+        question: "填空：Quand j'étais petit, je (jouer) ___ souvent au foot.",
+        hintZh: "童年习惯性动作，用未完成过去时",
+        answer: "jouais",
+        acceptableAnswers: ["jouais"],
+        explanationZh: "过去的习惯（souvent）使用未完成过去时 imparfait：jouais。",
+      },
+      {
+        id: "g4-e2",
+        question: "填空：Hier, Marie (partir) ___ à 8 heures.",
+        hintZh: "partir 用 être 作助动词，Marie 是女性",
+        answer: "est partie",
+        acceptableAnswers: ["est partie"],
+        explanationZh: "partir 用 être 作助动词且主语 Marie 为阴性单数，过去分词加 e → est partie。",
+      },
+    ],
+  },
+  {
+    id: "stage-5",
+    stageNumber: 5,
+    level: "B2",
+    titleZh: "宾语代词 (COD/COI/y/en) 与关系从句",
+    titleFr: "Les pronoms compléments et relatifs",
+    summaryZh: "避免重复啰嗦，冲击 TCF B2/NCLC 7-8 的核心句法武器。",
+    formulaTitle: "代词位置顺序",
+    formulaBlocks: [
+      { label: "主语", example: "Je", color: "slate" },
+      { label: "间接/自反", example: "me/te/lui/leur", color: "amber" },
+      { label: "直接宾语", example: "le/la/les", color: "blue" },
+      { label: "y / en", example: "y / en", color: "emerald" },
+      { label: "变位动词", example: "donne / parle", color: "rose" },
+    ],
+    keyPoints: [
+      {
+        rule: "COD (le, la, les) 代替直接宾语；COI (lui, leur) 代替 à + 人",
+        exampleFr: "Je téléphone à Paul. → Je lui téléphone.",
+        exampleZh: "我给保罗打电话。→ 我给他打电话。",
+      },
+      {
+        rule: "y 代替地点或 à + 物；en 代替数量或 de + 物",
+        exampleFr: "Tu vas à Québec ? Oui, j'y vais. / Tu veux du café ? Oui, j'en veux.",
+        exampleZh: "你去魁北克吗？是的我去那儿。/ 你要咖啡吗？是的我要一些。",
+      },
+      {
+        rule: "关系代词：qui（作主语）、que（作宾语）、où（地点/时间）、dont（代替 de + 名词）",
+        exampleFr: "C'est le projet dont je t'ai parlé.",
+        exampleZh: "这就是我跟你说过的那个项目（parler de）。",
+      },
+    ],
+    exercises: [
+      {
+        id: "g5-e1",
+        question: "替换划线词：Tu penses à ton examen ? → Oui, j'___ pense souvent.",
+        hintZh: "penser à + 事物，用哪个代词？",
+        answer: "y",
+        acceptableAnswers: ["y"],
+        explanationZh: "à + 事物（à ton examen）由副代词 y 代替。",
+      },
+      {
+        id: "g5-e2",
+        question: "补充关系代词：Le livre ___ j'ai besoin est sur la table.",
+        hintZh: "avoir besoin de...",
+        answer: "dont",
+        acceptableAnswers: ["dont"],
+        explanationZh: "固定搭配 avoir besoin de，先行词在从句中作 de 的宾语，必须用 dont。",
+      },
+    ],
+  },
+  {
+    id: "stage-6",
+    stageNumber: 6,
+    level: "C1",
+    titleZh: "NCLC 9 高阶语法：虚拟式、条件式与名词化",
+    titleFr: "Subjonctif, Conditionnel et Nominalisation",
+    summaryZh: "TCF EE/EO 冲刺 16–20 分（NCLC 9+）的必备高分句型与书面语转换。",
+    formulaTitle: "虚拟式触发公式",
+    formulaBlocks: [
+      { label: "主观/必要/情感", example: "Il faut que / Bien que / Je doute que", color: "rose" },
+      { label: "从句虚拟式", example: "主语 + 虚拟式变位 (que je fasse / sois)", color: "blue" },
+    ],
+    keyPoints: [
+      {
+        rule: "虚拟式 (Subjonctif)：用于必要性、情感、怀疑及让步连词 bien que / quoique / pour que 后",
+        exampleFr: "Bien qu'il soit difficile, cet examen reste accessible.",
+        exampleZh: "尽管它很难，这场考试仍然是可以攻克的。",
+      },
+      {
+        rule: "条件式 (Conditionnel)：礼貌请求、建议、假设（Si + IMP, Conditionnel）",
+        exampleFr: "Si j'avais plus de temps, je voyagerais davantage.",
+        exampleZh: "如果我有更多时间，我会多去旅行。",
+      },
+      {
+        rule: "书面语名词化 (Nominalisation)：将动词短语转为紧凑名词短语，极受阅读与写作青睐",
+        exampleFr: "Les prix augmentent → L'augmentation des prix",
+        exampleZh: "物价上涨 → 物价的上涨",
+      },
+    ],
+    exercises: [
+      {
+        id: "g6-e1",
+        question: "用虚拟式填空：Il faut que tu (faire) ___ attention à la prononciation.",
+        hintZh: "faire 的虚拟式是不规则词干 fass-",
+        answer: "fasses",
+        acceptableAnswers: ["fasses"],
+        explanationZh: "Il faut que 后必须接虚拟式，faire 的第二人称单数虚拟式为 fasses。",
+      },
+      {
+        id: "g6-e2",
+        question: "假设句填空：Si nous avions un budget suffisant, nous (pouvoir) ___ rénover le parc.",
+        hintZh: "Si + 未完成过去时，主句用条件式现在时",
+        answer: "pourrions",
+        acceptableAnswers: ["pourrions"],
+        explanationZh: "条件式现在时 = 简单将来时词干 (pourr-) + 未完成过去时词尾 (-ions) → pourrions。",
+      },
+    ],
+  },
+];
