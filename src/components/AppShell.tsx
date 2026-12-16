@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useApp } from "./AppProvider";
 import { TTSSpeed } from "@/lib/tts";
+import { AUDIO_COUNT } from "@/data/audio_manifest";
 
 const NAV_ITEMS = [
   { href: "/", label: "指挥台", fullLabel: "每日指挥台 & NCLC 仪表盘", icon: LayoutDashboard },
@@ -79,6 +80,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="border-t border-slate-100 p-4 space-y-3 bg-slate-50/70">
+          <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 text-center">
+            🎧 已加载 {AUDIO_COUNT} 条巴黎法语原声
+          </div>
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-500 font-medium">当前最短板</span>
             <span className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-700">
@@ -126,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               TCF NCLC 9
             </div>
             <div className="text-[10px] text-slate-500">
-              短板: {weakest[0]} (NCLC {weakest[1]})
+              短板: {weakest[0]} (NCLC {weakest[1]}) · {AUDIO_COUNT} 原声
             </div>
           </div>
         </div>

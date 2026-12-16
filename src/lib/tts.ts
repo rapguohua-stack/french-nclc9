@@ -1,53 +1,62 @@
 "use client";
 
+import { AUDIO_MANIFEST } from "@/data/audio_manifest";
+
 export type TTSSpeed = 0.75 | 1.0 | 1.2;
 
-type Listener = (activeId: string | null) => void;
+export interface TTSState {
+  activeId: string | null;
+  errorId: string | null;
+  errorMessage: string | null;
+}
 
-class FrenchTTSEngine {
-  private activeId: string | null = null;
+type Listener = (state: TTSState) => void;
+
+function fallbackFilename(text: string): string {
+  const slug = text
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32);
+  return `${slug || "audio"}.mp3`;
+}
+
+class LocalAudioEngine {
+  private audio: HTMLAudioElement | null = null;
+  private state: TTSState = {
+    activeId: null,
+    errorId: null,
+    errorMessage: null,
+  };
   private listeners = new Set<Listener>();
-  private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
-    listener(this.activeId);
+    listener(this.state);
     return () => {
       this.listeners.delete(listener);
     };
   }
 
-  private notify(id: string | null) {
-    this.activeId = id;
-    this.listeners.forEach((fn) => fn(id));
-  }
-
-  private pickFrenchVoice(): SpeechSynthesisVoice | null {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      return null;
-    }
-    const voices = window.speechSynthesis.getVoices();
-    if (!voices.length) return null;
-
-    // Prioritize fr-FR, then fr-CA, then any fr* voice
-    return (
-      voices.find((v) => v.lang.toLowerCase() === "fr-fr" && v.localService) ||
-      voices.find((v) => v.lang.toLowerCase() === "fr-fr") ||
-      voices.find((v) => v.lang.toLowerCase() === "fr-ca") ||
-      voices.find((v) => v.lang.toLowerCase().startsWith("fr")) ||
-      null
-    );
+  private notify(next: TTSState) {
+    this.state = next;
+    this.listeners.forEach((fn) => fn(next));
   }
 
   stop() {
-    if (this.fallbackTimer) {
-      clearTimeout(this.fallbackTimer);
-      this.fallbackTimer = null;
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.currentTime = 0;
+      this.audio = null;
     }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    this.notify(null);
+    this.notify({
+      activeId: null,
+      errorId: null,
+      errorMessage: null,
+    });
   }
 
   speak(
@@ -58,9 +67,7 @@ class FrenchTTSEngine {
       onEnd?: () => void;
     }
   ) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      return;
-    }
+    if (typeof window === "undefined") return;
 
     const cleanText = text.trim();
     if (!cleanText) return;
@@ -68,49 +75,75 @@ class FrenchTTSEngine {
     const itemId = options?.id ?? cleanText;
     const rate = options?.rate ?? 1.0;
 
-    // Mandatory queue reset to prevent browser speechSynthesis deadlock
-    window.speechSynthesis.cancel();
-    if (this.fallbackTimer) {
-      clearTimeout(this.fallbackTimer);
-      this.fallbackTimer = null;
+    // Stop any currently playing HTML5 audio
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.currentTime = 0;
+      this.audio = null;
     }
 
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = "fr-FR";
-    utterance.rate = rate;
-    utterance.pitch = 1.0;
-
-    const voice = this.pickFrenchVoice();
-    if (voice) {
-      utterance.voice = voice;
+    const mappedUrl = AUDIO_MANIFEST[cleanText];
+    if (!mappedUrl) {
+      const missingName = fallbackFilename(cleanText);
+      this.notify({
+        activeId: null,
+        errorId: itemId,
+        errorMessage: `音频缺失：${missingName}`,
+      });
+      return;
     }
 
-    this.notify(itemId);
+    const filename = mappedUrl.split("/").pop() || mappedUrl;
+    const audio = new Audio(mappedUrl);
+    audio.playbackRate = rate;
+    this.audio = audio;
 
-    const finish = () => {
-      if (this.fallbackTimer) {
-        clearTimeout(this.fallbackTimer);
-        this.fallbackTimer = null;
+    this.notify({
+      activeId: itemId,
+      errorId: null,
+      errorMessage: null,
+    });
+
+    audio.onended = () => {
+      if (this.audio === audio) {
+        this.audio = null;
       }
-      if (this.activeId === itemId) {
-        this.notify(null);
+      if (this.state.activeId === itemId) {
+        this.notify({
+          activeId: null,
+          errorId: null,
+          errorMessage: null,
+        });
       }
       options?.onEnd?.();
     };
 
-    utterance.onend = finish;
-    utterance.onerror = finish;
+    audio.onerror = () => {
+      if (this.audio === audio) {
+        this.audio = null;
+      }
+      this.notify({
+        activeId: null,
+        errorId: itemId,
+        errorMessage: `音频缺失：${filename}`,
+      });
+    };
 
-    // Safety timeout in case Chromium speechSynthesis drops onend event
-    const estimatedMs = Math.max(2500, Math.ceil((cleanText.length / 8 / rate) * 1000) + 2000);
-    this.fallbackTimer = setTimeout(finish, estimatedMs);
-
-    window.speechSynthesis.speak(utterance);
+    audio.play().catch(() => {
+      if (this.audio === audio) {
+        this.audio = null;
+      }
+      this.notify({
+        activeId: null,
+        errorId: itemId,
+        errorMessage: `音频缺失：${filename}`,
+      });
+    });
   }
 
   getActiveId() {
-    return this.activeId;
+    return this.state.activeId;
   }
 }
 
-export const ttsEngine = new FrenchTTSEngine();
+export const ttsEngine = new LocalAudioEngine();

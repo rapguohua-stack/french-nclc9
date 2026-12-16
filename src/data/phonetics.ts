@@ -443,9 +443,9 @@ export const PHONETIC_ITEMS: PhoneticItem[] = [
     nameZh: "小舌擦音/颤音",
     mnemonicZh: "含一口水仰头漱口的位置！舌尖放平抵下齿，舌根后缩轻擦气流，切忌大舌音弹舌。",
     mouthShape: "uvular-trill",
-    exampleWord: "rouge",
-    exampleIpa: "/ʁuʒ/",
-    exampleZh: "红色",
+    exampleWord: "rouge, Paris, merci, trois, regarder",
+    exampleIpa: "/ʁuʒ, pa.ʁi, mɛʁ.si, tʁwa, ʁə.ɡaʁ.de/",
+    exampleZh: "红色、巴黎、谢谢、三、看（小舌音专练）",
   },
   {
     id: "ipa-m",

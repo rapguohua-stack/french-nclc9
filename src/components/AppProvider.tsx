@@ -28,6 +28,8 @@ interface AppContextValue {
   state: AppState;
   hydrated: boolean;
   activeTtsId: string | null;
+  ttsErrorId: string | null;
+  ttsErrorMessage: string | null;
   speak: (text: string, id?: string, rateOverride?: TTSSpeed) => void;
   stopTts: () => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
@@ -57,6 +59,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(DEFAULT_APP_STATE);
   const [hydrated, setHydrated] = useState(false);
   const [activeTtsId, setActiveTtsId] = useState<string | null>(null);
+  const [ttsErrorId, setTtsErrorId] = useState<string | null>(null);
+  const [ttsErrorMessage, setTtsErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const loaded = loadAppState();
@@ -71,7 +75,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [state, hydrated]);
 
   useEffect(() => {
-    return ttsEngine.subscribe((id) => setActiveTtsId(id));
+    return ttsEngine.subscribe((s) => {
+      setActiveTtsId(s.activeId);
+      setTtsErrorId(s.errorId);
+      setTtsErrorMessage(s.errorMessage);
+    });
   }, []);
 
   const speak = useCallback(
@@ -230,6 +238,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         state,
         hydrated,
         activeTtsId,
+        ttsErrorId,
+        ttsErrorMessage,
         speak,
         stopTts,
         updateSettings,
